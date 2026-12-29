@@ -1,9 +1,9 @@
-// Checks the landing pages under lp/ against the rules in
-// docs/superpowers/specs/2026-11-01-condition-landing-pages-pilot-design.md:
+// Checks the remaining landing page under lp/ against the rules that still
+// apply after the back-pain and neck-pain Google Ads pages were retired:
 //   hidden from search, no site nav, one booking section, CTA prefixes,
 //   links that only keep the visitor on the page (or book/call/message),
-//   prices/hours/review count matching index.html, safety section present,
-//   and the Google Ads runbook's final URLs and ad text lengths.
+//   prices/hours/review count matching index.html, safety section present.
+// Also asserts the retired /lp/ URLs 301 to /book-online.html.
 //
 // Run from anywhere: node tests/check-lp.mjs [slug...]
 // Exits 1 on any failure.
@@ -20,16 +20,6 @@ const SITE = "https://www.tomthechiropractor.co.uk";
 const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r/g, "");
 
 const PAGES = {
-  "back-pain": {
-    prefix: "lp-back_",
-    campaign: "lp-back",
-    reviewers: ["Lewis Edwards", "Carolyn Quinn", "Pepe Lois", "Gurpreet L"],
-  },
-  "neck-pain": {
-    prefix: "lp-neck_",
-    campaign: "lp-neck",
-    reviewers: ["Megan", "Alisonlee520", "Ramesh Mistry"],
-  },
   // Reached by the QR code on the Rothley Park advert, not by an ad,
   // and it has no condition page of its own: source says which page
   // its treatment photos and review text must match.
@@ -40,6 +30,8 @@ const PAGES = {
     reviewers: ["Mark Tebbatt", "Megan", "Mel"],
   },
 };
+
+const RETIRED = ["back-pain", "neck-pain"];
 
 const FACTS = ["£70", "£45", "£200", "9am to 8pm", "9am to 3pm", "19 reviews", "07871 283457"];
 
@@ -137,72 +129,30 @@ function checkPage(slug) {
       .every((s) => html.includes(`<script src="${s}"></script>`)));
 }
 
+function checkRetired() {
+  const vercel = JSON.parse(read("vercel.json"));
+  const redirects = vercel.redirects || [];
+  for (const slug of RETIRED) {
+    check(`${slug}: page removed`, !existsSync(join(ROOT, `lp/${slug}.html`)));
+    for (const source of [`/lp/${slug}.html`, `/lp/${slug}`]) {
+      const rule = redirects.find((r) => r.source === source);
+      check(`${slug}: ${source} 301s to /book-online.html`,
+        !!rule && rule.destination === "/book-online.html" && rule.statusCode === 301);
+    }
+  }
+}
+
 function checkGlobal() {
   check("not in sitemap", !read("sitemap.xml").includes("/lp/") && !read("llms.txt").includes("/lp/"));
   check("index.html facts unchanged",
     ["£70", "£45", "£200", "19 reviews"].every((f) => read("index.html").includes(f)));
 }
 
-function checkRunbook() {
-  const path = "docs/google-ads-lp-pilot.md";
-  const exists = existsSync(join(ROOT, path));
-  check("runbook exists", exists);
-  if (!exists) return;
-  const md = read(path);
-
-  // A page with paid: false has no Google Ads campaign, so the runbook
-  // is not expected to carry a final URL for it.
-  const expected = Object.entries(PAGES)
-    .filter(([, c]) => c.paid !== false)
-    .map(([slug, c]) =>
-      `${SITE}/lp/${slug}.html?utm_source=google&utm_medium=cpc&utm_campaign=${c.campaign}`);
-  const found = md.match(/https:\/\/www\.tomthechiropractor\.co\.uk\/lp\/[^\s`)>]*/g) || [];
-  const bad = found.filter((u) => !expected.includes(u));
-  check(`runbook URLs${bad.length ? " (bad: " + bad.join(", ") + ")" : ""}`,
-    bad.length === 0 && expected.every((u) => found.includes(u)));
-
-  // Ad text lists: a line that is exactly **Headlines ...** or
-  // **Descriptions ...**, followed by numbered lines "1. text" until a blank
-  // line. "(pin ...)" notes after the text don't count toward the length.
-  const tooLong = [];
-  let mode = null, inList = 0;
-  const count = { h: 0, d: 0 };
-  for (const line of md.split("\n")) {
-    if (/^\*\*Headlines\b[^*]*\*\*\s*$/.test(line)) { mode = "h"; inList = 0; continue; }
-    if (/^\*\*Descriptions\b[^*]*\*\*\s*$/.test(line)) { mode = "d"; inList = 0; continue; }
-    const item = line.match(/^\s*\d+\.\s+(.*?)\s*(?:\(pin[^)]*\))?\s*$/);
-    if (mode && item) {
-      const text = item[1].replace(/`/g, "");
-      count[mode]++;
-      inList++;
-      if (text.length > (mode === "h" ? 30 : 90)) tooLong.push(`${text} (${text.length})`);
-    } else if (mode && line.trim() === "") {
-      // blank line between heading and list is fine; a blank after items ends it
-      if (inList > 0) mode = null;
-    }
-  }
-  // Google Ads callouts are limited to 25 characters. Callouts are listed
-  // as backticked items on lines starting "- Callouts:" and the lines after.
-  const calloutBlock = (md.match(/^- Callouts\b[\s\S]*?(?=^- )/m) || [""])[0];
-  const callouts = [...calloutBlock.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
-  const longCallouts = callouts.filter((c) => c.length > 25);
-  check(`callout lengths${longCallouts.length ? " (too long: " + longCallouts.join("; ") + ")" : ""}`,
-    callouts.length > 0 && longCallouts.length === 0);
-
-  // No cross-campaign "neck"/"back" negatives: with every campaign negating
-  // the other condition, a "neck and back pain" search would get no ad at all.
-  check("no cross-condition negatives",
-    !/`"neck"`/.test(md) && !/`"back"`/.test(md));
-
-  check(`ad text lengths${tooLong.length ? " (too long: " + tooLong.join("; ") + ")" : ""}`,
-    tooLong.length === 0 && count.h === 30 && count.d === 8);
-}
-
 const slugs = process.argv.slice(2);
 const all = slugs.length === 0;
 (all ? Object.keys(PAGES) : slugs).forEach(checkPage);
+checkRetired();
 checkGlobal();
-if (all) checkRunbook();
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

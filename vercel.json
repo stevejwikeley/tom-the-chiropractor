@@ -51,6 +51,26 @@
       "permanent": false
     },
     {
+      "source": "/lp/back-pain.html",
+      "destination": "/book-online.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/lp/back-pain",
+      "destination": "/book-online.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/lp/neck-pain.html",
+      "destination": "/book-online.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/lp/neck-pain",
+      "destination": "/book-online.html",
+      "statusCode": 301
+    },
+    {
       "source": "/conditions/back-pain-v2.html",
       "destination": "/conditions/back-pain.html",
       "permanent": true
