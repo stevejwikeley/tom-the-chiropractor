@@ -1868,10 +1868,11 @@ a.guide-card:hover .condition-card__arrow{transform:translateX(3px);}
 
 
 /* Landing pages (lp/)
-   Paid-only condition pages. They reuse the homepage and condition-page
-   components; these rules only cover what's different: a header with no
-   nav, a rating and contact line in the hero, and section spacing for
-   condition-page__body blocks sitting between full-width sections. */
+   Pages reached from ads or a QR code, not from site nav. They reuse the
+   homepage and condition-page components; these rules only cover what's
+   different: a header with no nav, a rating and contact line in the hero,
+   and section spacing for condition-page__body blocks sitting between
+   full-width sections. */
 .lp-header__brand{cursor:default;}
 .lp-hero__rating{
   display:flex;

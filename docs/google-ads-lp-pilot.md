@@ -1,5 +1,10 @@
 # Google Ads: landing page pilot (back and neck)
 
+**Retired.** The Back Pain LP and Neck Pain LP campaigns are paused. The
+pages `lp/back-pain.html` and `lp/neck-pain.html` have been removed; those
+URLs 301 to `/book-online.html`. This file is kept as a record of the
+pilot, not as a live runbook.
+
 Console runbook for account 642-795-0400. It sets up two new Search
 campaigns that send back pain and neck pain searches to their own landing
 pages, and trims the old "Rebuild" campaign so total spend stays the same.

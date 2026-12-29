@@ -1,6 +1,6 @@
-// Screenshots the paid landing pages at phone and desktop widths and checks
-// the things a paid visitor would hit first:
-//   - an ad click's query string (gclid, utm) survives page load
+// Screenshots the remaining landing page at phone and desktop widths and checks
+// the things a visitor would hit first:
+//   - a click's query string (gclid, utm) survives page load
 //   - nothing overflows sideways
 //   - the hero, its image and the booking section render
 //   - on a phone, the sticky Book bar hides once the booking widget is on screen
@@ -21,8 +21,8 @@ const { chromium } = require("playwright");
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = process.env.SCREENSHOT_DIR || join(ROOT, ".screenshots");
-const SLUGS = process.argv.slice(2).length ? process.argv.slice(2) : ["back-pain", "neck-pain"];
-const CAMPAIGN = { "back-pain": "lp-back", "neck-pain": "lp-neck" };
+const SLUGS = process.argv.slice(2).length ? process.argv.slice(2) : ["golf"];
+const CAMPAIGN = { golf: "golf" };
 const TYPES = {
   ".html": "text/html", ".css": "text/css", ".js": "text/javascript",
   ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
@@ -54,7 +54,7 @@ for (const slug of SLUGS) {
   for (const [w, h] of [[390, 844], [1280, 800]]) {
     const page = await browser.newPage({ viewport: { width: w, height: h } });
     await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-    const qs = `?gclid=TEST123&utm_source=google&utm_medium=cpc&utm_campaign=${CAMPAIGN[slug]}`;
+    const qs = `?gclid=TEST123&utm_source=rothley-park&utm_medium=qr&utm_campaign=${CAMPAIGN[slug]}`;
     await page.goto(`${base}/lp/${slug}.html${qs}`, { waitUntil: "load" });
     await page.evaluate(() => {
       // Hide the consent modal so it doesn't cover the screenshot.
