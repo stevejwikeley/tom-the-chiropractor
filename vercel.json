@@ -16,6 +16,11 @@
       "permanent": true
     },
     {
+      "source": "/areas-covered",
+      "destination": "/areas-covered.html",
+      "permanent": true
+    },
+    {
       "source": "/privacy-policy",
       "destination": "/privacy-policy.html",
       "permanent": true
