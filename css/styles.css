@@ -1313,6 +1313,50 @@ a.condition-card:hover .condition-card__arrow{transform:translateX(3px);}
   color:var(--ink-99);
   margin:0 0 8px;
 }
+.hours--areas{
+  width:100%;
+  margin:8px 0 12px;
+}
+.hours--areas th,
+.hours--areas td{
+  vertical-align:top;
+  padding:8px 16px 8px 0;
+  white-space:normal;
+}
+.hours--areas thead th{
+  font:var(--type-eyebrow);
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--color-teal);
+  padding-bottom:10px;
+}
+.hours--areas a{color:inherit;}
+.area-block{margin:0 0 22px;}
+.area-block:last-child{margin-bottom:0;}
+.area-block[id]{scroll-margin-top:var(--nav-h);}
+.area-block h3{
+  margin:0 0 8px;
+  font:var(--type-h3);
+}
+.condition-page__hero .btn{margin-top:8px;}
+@media (max-width: 700px){
+  .hours--areas thead{display:none;}
+  .hours--areas,
+  .hours--areas tbody,
+  .hours--areas tr,
+  .hours--areas th,
+  .hours--areas td{
+    display:block;
+    width:100%;
+  }
+  .hours--areas tr{
+    padding:12px 0;
+    border-top:1px solid var(--ink-1a);
+  }
+  .hours--areas tr:first-child{border-top:none;padding-top:0;}
+  .hours--areas th,
+  .hours--areas td{padding:2px 0;}
+}
 
 /* CONTACT (sits in the right-hand column of the Find me section) */
 .find-contact{
